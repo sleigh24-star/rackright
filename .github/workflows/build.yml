@@ -32,7 +32,6 @@ jobs:
             echo "No upload key yet - skipping Play Store bundle"
           fi
       - name: Build Play Store bundle
-        if: env.SIGNING_FILE != ''
         working-directory: project
         env:
           SIGNING_PASSWORD: ${{ secrets.UPLOAD_KEYSTORE_PASSWORD }}
@@ -42,7 +41,7 @@ jobs:
           mkdir out
           cp project/app/build/outputs/apk/debug/*.apk out/AisleWise-test.apk
           if [ -d project/app/build/outputs/bundle/release ]; then
-            cp project/app/build/outputs/bundle/release/*.aab out/AisleWise-PLAYSTORE.aab
+            if [ -n "$SIGNING_FILE" ]; then cp project/app/build/outputs/bundle/release/*.aab out/AisleWise-PLAYSTORE.aab; else cp project/app/build/outputs/bundle/release/*.aab out/AisleWise-UNSIGNED.aab; fi
           fi
       - uses: softprops/action-gh-release@v2
         with:
