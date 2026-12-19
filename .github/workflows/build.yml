@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Unpack project
-        run: unzip -o RackRight-android-project.zip -d project
+        run: unzip -o AisleWise-android-project.zip -d project
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -40,13 +40,13 @@ jobs:
       - name: Collect
         run: |
           mkdir out
-          cp project/app/build/outputs/apk/debug/*.apk out/RackRight-test.apk
+          cp project/app/build/outputs/apk/debug/*.apk out/AisleWise-test.apk
           if [ -d project/app/build/outputs/bundle/release ]; then
-            cp project/app/build/outputs/bundle/release/*.aab out/RackRight-PLAYSTORE.aab
+            cp project/app/build/outputs/bundle/release/*.aab out/AisleWise-PLAYSTORE.aab
           fi
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}
-          name: RackRight build ${{ github.run_number }}
+          name: AisleWise build ${{ github.run_number }}
           prerelease: true
           files: out/*

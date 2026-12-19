@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Ivy Warehouse Design Tool</title>
+<title>AisleWise – Warehouse Designer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -114,7 +114,7 @@ textarea{width:100%;min-height:180px;font-family:"IBM Plex Mono",monospace;font-
 <body>
 <header>
   <div class="top">
-    <div><h1><span style="color:#5fd38d">Ivy Warehouse</span> <small style="display:block;font-weight:600;font-size:10px;color:#5fd38d;letter-spacing:.6px">DESIGN TOOL</small></h1><span class="ss" id="saveState">Connecting…</span></div>
+    <div><h1><span style="color:#5fd38d">AisleWise</span> <small style="display:block;font-weight:600;font-size:10px;color:#5fd38d;letter-spacing:.6px">WAREHOUSE DESIGNER</small></h1><span class="ss" id="saveState">Connecting…</span></div>
     <input class="proj" id="projName" placeholder="Project name" aria-label="Project name">
   </div>
   <nav id="nav">
@@ -200,15 +200,15 @@ textarea{width:100%;min-height:180px;font-family:"IBM Plex Mono",monospace;font-
   </div>
   <div class="btns" style="margin-bottom:12px"><button class="btn d" data-go="results">See results →</button></div>
   <div class="card rec" id="submitCard">
-    <h2>✉ Send for review</h2>
-    <p class="hint" id="submitHint">Fill in Demand and Design, add your details, then email the design for review. The email contains a summary and a link that opens this exact design in the Ivy Warehouse Design Tool.</p>
+    <h2>✉ Share this design</h2>
+    <p class="hint" id="submitHint">Fill in Demand and Design, add your details, then email or share the design. The message contains a full summary of the design and costs.</p>
     <div class="grid">
       <label class="f">Your name<input id="m_rep" autocomplete="name"></label>
       <label class="f">Your email<input id="m_email" type="email" autocomplete="email"></label>
       <label class="f">Customer / site<input id="m_cust"></label>
     </div>
-    <label class="f" style="margin-top:10px">Notes for the reviewer<textarea id="m_notes" style="min-height:70px;font-family:inherit;font-size:14px"></textarea></label>
-    <div class="btns" style="margin-top:10px"><button class="btn p" id="sendRev">Email for review</button><button class="btn" id="copyRev">Copy review link</button></div>
+    <label class="f" style="margin-top:10px">Notes<textarea id="m_notes" style="min-height:70px;font-family:inherit;font-size:14px"></textarea></label>
+    <div class="btns" style="margin-top:10px"><button class="btn p" id="sendRev">Email design</button><button class="btn" id="copyRev">Copy summary</button></div>
   </div>
 </section>
 
@@ -1158,7 +1158,7 @@ function recDesign(rc){return {pallet:rc.pallet[0].k,small:rc.small[0].k,transpo
 /* ===================== RATE LIBRARY (central, admin-only edits) ===================== */
 // Everyone uses one library: built-in defaults, overridden by a published rates.json beside the page,
 // overridden by the admin's unpublished draft (only while the admin is unlocked on that browser).
-const PUBLIC_URL='https://sleigh24-star.github.io/rackright/';
+const PUBLIC_URL='';
 const LIB_DEF={v:2,cur:'$',fx:1,reviewEmail:'',adminHash:'',updated:'',rates:{}};
 let LIB=JSON.parse(JSON.stringify(LIB_DEF)), LIB_SRC='built-in', PUBLISHED=null;
 let ADMIN=(()=>{try{return sessionStorage.getItem('rr_admin')==='1'}catch(e){return false}})();
@@ -1176,27 +1176,27 @@ function renderAdmin(){
   const src=LIB_SRC==='published'?`Published rates${LIB.updated?' · '+new Date(LIB.updated).toLocaleDateString('en-GB'):''}`:LIB_SRC==='draft'?'Admin draft – not yet published':'Built-in defaults';
   document.documentElement.classList.toggle('admin',ADMIN);
   if(!ADMIN){
-    box.innerHTML=`<h2>🔒 Rates are locked</h2><p class="hint">${src}. Only the admin can change rates. Everyone using the Ivy Warehouse Design Tool gets the same library.</p>
+    box.innerHTML=`<h2>🔒 Rates are locked</h2><p class="hint">${src}. Set a PIN to edit the benchmark rates on this device.</p>
       <div class="grid" style="max-width:420px"><label class="f">${LIB.adminHash?'Admin PIN':'Set an admin PIN (first time)'}<input id="pin" type="password" inputmode="numeric" autocomplete="off"></label>${LIB.adminHash?'':'<label class="f">Confirm PIN<input id="pin2" type="password" inputmode="numeric" autocomplete="off"></label>'}</div>
       <div class="btns" style="margin-top:10px"><button class="btn d" id="unlock">${LIB.adminHash?'Unlock':'Set PIN & unlock'}</button></div>`;
     $('#unlock').onclick=async()=>{const p=$('#pin').value.trim();if(p.length<4)return toast('PIN must be at least 4 characters');
       if(!LIB.adminHash){if(p!==$('#pin2').value.trim())return toast("PINs don't match");LIB.adminHash=await sha(p);ADMIN=true;try{sessionStorage.setItem('rr_admin','1')}catch(e){}saveDraft();buildRates();toast('Admin PIN set – publish rates.json to lock it in');return}
       if(await sha(p)===LIB.adminHash){ADMIN=true;try{sessionStorage.setItem('rr_admin','1')}catch(e){}const d=load('whs_admin_lib');if(d&&d.adminHash===LIB.adminHash){LIB={...LIB_DEF,...d,rates:{...(d.rates||{})}};LIB_SRC='draft'}syncLib();buildRates();renderAdmin();refresh();toast('Unlocked')}else toast('Wrong PIN')};
   } else {
-    box.innerHTML=`<h2>🔓 Admin mode</h2><p class="hint">${src}. Edits apply on this browser straight away. To give them to everyone, download <b>rates.json</b> and upload it to the rackright repo.</p>
+    box.innerHTML=`<h2>🔓 Admin mode</h2><p class="hint">${src}. Edits apply on this browser straight away. Download <b>rates.json</b> to keep a backup or share your rates.</p>
       <div class="grid" style="max-width:520px">
-        <label class="f">Review emails go to<input id="revEmail" type="email" value="${esc(LIB.reviewEmail||'')}" placeholder="you@company.com"></label>
+        <label class="f">Default email recipient<input id="revEmail" type="email" value="${esc(LIB.reviewEmail||'')}" placeholder="name@example.com"></label>
         <label class="f">Currency<select id="cur"><option>$</option><option>£</option><option>€</option><option>zł</option><option>Ft</option></select></label>
         <label class="f">FX (units per US$1)<input id="fx" type="number" step="0.0001" value="${LIB.fx}"></label>
       </div>
-      <div class="btns" style="margin-top:10px"><button class="btn p" id="dlLib">Download rates.json</button><button class="btn" id="cpLib">Copy rates.json</button><a class="btn" href="https://github.com/sleigh24-star/rackright/upload/main" target="_blank" rel="noopener" style="text-decoration:none">Upload to GitHub ↗</a></div>
+      <div class="btns" style="margin-top:10px"><button class="btn p" id="dlLib">Download rates.json</button><button class="btn" id="cpLib">Copy rates.json</button></div>
       <div class="btns" style="margin-top:8px"><button class="btn" id="discard">Discard draft</button><button class="btn" id="chPin">Change PIN</button><button class="btn d" id="lock">Lock</button></div>`;
     $('#cur').value=LIB.cur||'$';
     $('#revEmail').oninput=e=>{LIB.reviewEmail=e.target.value.trim();saveDraft();renderSubmit()};
     $('#cur').onchange=e=>{LIB.cur=e.target.value;saveDraft();syncLib();buildRates();refresh()};
     $('#fx').oninput=e=>{const v=parseFloat(e.target.value);if(v>0){LIB.fx=v;store('whs_admin_lib',LIB);LIB_SRC='draft';syncLib();refresh()}};
     const out=()=>{LIB.updated=new Date().toISOString();const o={...LIB,rates:{}};Object.keys(DEF_RATES).forEach(k=>{if(LIB.rates[k]!==undefined&&LIB.rates[k]!==DEF_RATES[k])o.rates[k]=LIB.rates[k]});store('whs_admin_lib',LIB);return JSON.stringify(o,null,1)};
-    $('#dlLib').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out()],{type:'application/json'}));a.download='rates.json';document.body.appendChild(a);a.click();a.remove();toast('Downloaded – now upload it to GitHub')}catch(e){openSheet(out())}};
+    $('#dlLib').onclick=()=>{try{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([out()],{type:'application/json'}));a.download='rates.json';document.body.appendChild(a);a.click();a.remove();toast('Downloaded rates.json')}catch(e){openSheet(out())}};
     $('#cpLib').onclick=()=>copy(out());
     $('#discard').onclick=()=>{try{localStorage.removeItem('whs_admin_lib')}catch(e){}LIB=PUBLISHED?{...LIB_DEF,...PUBLISHED,rates:{...(PUBLISHED.rates||{})}}:JSON.parse(JSON.stringify(LIB_DEF));LIB_SRC=PUBLISHED?'published':'built-in';syncLib();buildRates();renderAdmin();refresh();toast('Draft discarded')};
     $('#chPin').onclick=()=>{LIB.adminHash='';ADMIN=false;try{sessionStorage.removeItem('rr_admin')}catch(e){}saveDraft();buildRates();toast('Set a new PIN')};
@@ -1547,11 +1547,11 @@ $('#copyCsv').onclick=()=>{
   const q=v=>`"${String(v).replace(/"/g,'""')}"`;
   const rows=[['Group','Item','Qty','Unit','Rate','Cost ('+S.cur+')']].concat(last.L.map(x=>[x.g,x.item,+x.qty.toFixed(2),x.unit,x.unit==='base'?x.rate:+x.rate.toFixed(2),Math.round(x.cost)]));
   rows.push(['','Total capex','','','',Math.round(last.capex)]);
-  shareOrCopy('Ivy Warehouse Design Tool – bill of quantities',rows.map(r=>r.map(q).join(',')).join('\n'));
+  shareOrCopy('AisleWise – bill of quantities',rows.map(r=>r.map(q).join(',')).join('\n'));
 };
 $('#copySum').onclick=()=>{
   const r=last,d=S.design;
-  shareOrCopy('Ivy Warehouse Design Tool summary – '+(S.name||'Warehouse concept'),`${S.name||'Warehouse concept'}
+  shareOrCopy('AisleWise summary – '+(S.name||'Warehouse concept'),`${S.name||'Warehouse concept'}
 Design: ${PALLET[d.pallet].n}; ${SMALL[d.small].n}; ${TRANSPORT[d.transport].n}; ${SORTER[d.sorter].n}
 Region: ${regionOf(S.demand).n}
 Profile: ${PRODUCT_TYPES[S.demand.productType][0]}, ${S.demand.productSize} items, ${S.demand.orderProfile.toUpperCase()}, ${S.demand.temp}
@@ -1561,7 +1561,7 @@ ${GROUPS.filter(g=>r.byG[g]>0).map(g=>`  ${g}: ${money(r.byG[g],false)}`).join('
 Footprint: ${n0(r.totArea)} m²
 Labour: ${n0(r.pkHeads)} peak heads/shift, ${n0(r.fte)} FTE
 Annual opex: ${money(r.opex,false)} (${S.cur}${r.perOrder.toFixed(2)}/order)
-Concept-stage estimate (range −25% / +40%) from Ivy Warehouse Design Tool benchmark rates (US$), before supplier quotes.`);
+Concept-stage estimate (range −25% / +40%) from AisleWise benchmark rates (US$), before supplier quotes.`);
 };
 
 
@@ -1687,17 +1687,17 @@ async function unpackReview(t){
   return JSON.parse(txt);
 }
 function reviewBase(){return /^https?:$/.test(location.protocol)&&!/appassets|claude|claudeusercontent/.test(location.host)?location.origin+location.pathname:PUBLIC_URL}
-async function reviewLink(){return reviewBase()+'#review='+await packReview()}
+async function reviewLink(){const b=reviewBase();return b?b+'#review='+await packReview():''}
 function bindMeta(){
   [['m_rep','rep'],['m_email','email'],['m_cust','customer'],['m_notes','notes']].forEach(([id,k])=>{const el=$('#'+id);el.value=(S.meta||{})[k]||'';el.oninput=e=>{S.meta={...(S.meta||{}),[k]:e.target.value};persist()}});
 }
 function renderSubmit(){
   const h=$('#submitHint'); if(!h) return;
-  h.innerHTML=`Fill in Demand and Design, add your details, then email the design for review${LIB.reviewEmail?` to <b>${esc(LIB.reviewEmail)}</b>`:''}. The email contains a summary and a link that opens this exact design in the Ivy Warehouse Design Tool.${LIB.reviewEmail?'':' <span style="color:var(--bad)">The admin hasn\'t set a review email yet – you can still copy the link.</span>'}`;
+  h.innerHTML=`Fill in Demand and Design, add your details, then email or share the design${LIB.reviewEmail?` (default recipient <b>${esc(LIB.reviewEmail)}</b>)`:''}. The message contains a full summary of the design and costs.`;
 }
 function reviewText(link){
   const r=last,d=S.design,m=S.meta||{};
-  return `Ivy Warehouse Design Tool – design for review
+  return `AisleWise – warehouse design
 
 Submitted by: ${m.rep||'-'}${m.email?' <'+m.email+'>':''}
 Customer / site: ${m.customer||'-'}
@@ -1710,23 +1710,19 @@ Annual opex: ${money(r.opex,false)}
 Footprint: ${n0(r.totArea)} m2 · ${n0(r.fte)} FTE
 ${(()=>{const x=roiCalc(roiOpts());return `ROI vs ${x.b.name}: extra investment ${money(x.invest)}, benefit ${money(x.annual)}/yr, payback ${x.invest<=0?'immediate':x.pay==null?'beyond '+x.N+' yrs':x.pay.toFixed(1)+' yrs'}, NPV ${money(x.npv)}`})()}
 
-Notes: ${m.notes||'-'}
-
-Open in the Ivy Warehouse Design Tool to review:
-${link}`;
+Notes: ${m.notes||'-'}${link?`\n\nOpen this design:\n${link}`:''}`;
 }
 function checkMeta(){const m=S.meta||{};if(!m.rep||!m.customer){toast('Add your name and the customer first');$('#m_rep').focus();return false}return true}
 $('#sendRev').onclick=async()=>{
   if(!checkMeta())return;
   const link=await reviewLink(), m=S.meta||{};
   S.meta={...m,submittedAt:new Date().toISOString()};persist();
-  const subj=`Warehouse design review: ${m.customer||''} – ${S.name||'design'} (${m.rep||''})`;
+  const subj=`Warehouse design: ${m.customer||''} – ${S.name||'design'} (${m.rep||''})`;
   const body=reviewText(link);
-  if(!LIB.reviewEmail){copy(body);return toast('No review email set – summary and link copied')}
-  const url=`mailto:${encodeURIComponent(LIB.reviewEmail)}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+    const url=`mailto:${LIB.reviewEmail?encodeURIComponent(LIB.reviewEmail):''}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
   if(NATIVE){try{RRNative.share(subj,body);return}catch(e){}}
   location.href=url;
-  setTimeout(()=>toast('If no email opened, use Copy review link'),1500);
+  setTimeout(()=>toast('If no email opened, use Copy summary'),1500);
 };
 $('#copyRev').onclick=async()=>{if(!checkMeta())return;copy(reviewText(await reviewLink()))};
 async function openReviewFromHash(){
